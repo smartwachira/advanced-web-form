@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset = "utf-8"/>
+        <meta name="viewport" content="width=device-width,initial-scale=1"/>
+        <title>Advanced Web Development - Form Submission</title>
+        <style>
+            body{
+                font-family: Arial, Helvetica, sans-serif;
+                margin: 20px;
+                background: #f7f9fb;
+                color:#111;
+                
+            }
+            .container {
+                max-width: 800px;
+                margin: 0;
+                background: #fff;
+                padding: 20px 24px;
+                border-radius: 8px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.96);
+                
+            }
+            h1{
+                margin: top 0;
+                font-size: 22px;
+
+            }
+            form .row{
+                display:flex;
+                gap:12px;
+                margin-bottom:12px;
+
+            }
+            label{
+                display:block;
+                font-weight: 600;
+                margin-bottom: 4px;
+
+            }
+            input[type="text"], input[type="email"], input[type="tel"], textarea, select{
+                width: 100%;
+                padding:8px 10px;
+                border-radius:6px;
+                border:1px solid #d1dbe8;
+                box-sizing:border-box;
+                
+            }
+            textarea {
+                min-height: 100px;
+                resize: vertical;
+
+            }
+            .gender-group{
+                display: flex;
+                gap: 12px;
+                align-items:center;
+
+            }
+            button {
+                background: #0b79d0;
+                color:#fff;
+                border:none;
+                padding:10px 16px;
+                border-radius:6px;
+                cursor: pointer;
+            }
+            button:disabled {
+                opacity:0.6;
+                cursor:not-allowed;
+            }
+            .message{
+                margin-top: 14px;
+                padding: 10px;
+                border-radius: 6px;
+            }
+            .message.success {
+                background: #e6ffef;
+                color: #0a7a3a;
+                border:1px solid #bfeacb;
+            }
+            .message.error {
+                background: #fff0f0;
+                color:#9b1f1f;
+                border: 1px solid #f2c8c8;
+
+            }
+            .submitted-data{
+                margin: top 18px;
+                background: #fafafa;
+                padding: 12px;
+                border-radius:6px;
+                border:1px dashed #e1e1e1;
+                
+            }
+            footer{
+                margin: top 18px;
+                font-size: 12px;
+                color:#666;
+                display:flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .cover{
+                display: none;
+            }
+            .note{
+                font-size:13px;
+                color: #444;
+            }
+            .small{
+                font-size: 13px;
+                color:#666;
+            }
+            .invalid{
+                outline: 2px solid rgba(255,0,0,0.12);
+            }
+
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Student Details Form - Advanced Web Development</h1>
+            <p class="note">Fill in the fields and submit. </p>
+
+            <form id="userForm" novalidate>
+                <div class="row">
+                    <div style="flex:1">
+                        <label for="fullName">Full Name*</label>
+                        <input id="fullName" name="fullName" type="text" placeholder="e.g., John Doe" required/>
+
+                    </div>
+                    <div style="flex:1">
+                        <label for="Email">Email Address*</label>
+                        <input id="email" name="email" type="email" placeholder="you@example.com" required/>
+
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div style="flex:1">
+                        <label for="phone">Phone Number*</label>
+                        <input id="phone" name="phone" type="tel" placeholder="+2547xxxxxxxx" required/>
+
+                    </div>
+                    <div style="flex:1">
+                        <label for="gender">Gender *</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">-- Select --</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div style="flex:1">
+                        <label for="comments">Comments *</label>
+                        <textarea id="comments" name="comments" placeholder="Your comments..." required></textarea>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; align-items: center;" >
+                    <button type="button" id="submitBtn">Submit (simulate Get)</button>
+                    <div id="status" class="small"></div>
+                </div>
+            </form>
+
+            <div id="resultMessage" class="message" style="display: none;"></div>
+
+            <div id="submittedData" class="submitted-data" style="display: none;">
+                <h3>Submitted Data (Preview)</h3>
+                <div id="dataContent"></div>
+            </div>
+
+            <footer>
+                <div>Prepared by: <strong>Ian Wachira</strong></div>
+                
+            </footer>
+        </div>
+
+        <script>
+
+            function showMessage(text, type="success"){
+                const el = document.getElementById('resultMessage');
+                el.style.display = 'block';
+                el.className='message' + (type ==="success" ? "success" : "error");
+                el.textContent = text;
+            }
+
+            function hideMessage(){
+                const el = document.getElementById('resultMessage');
+                el.style.display = "none";
+                el.textContent = "";
+            }
+
+            function isValidEmail(email){
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(String(email).toLowerCase());
+            }
+
+            // main validation & submission
+            document.getElementById("submitBtn").addEventListener("click", function (){
+                hideMessage();
+                const form = document.getElementById("userForm");
+                const fullName = document.getElementById('fullName');
+                const email = document.getElementById('email');
+                const phone = document.getElementById("phone");
+                const gender = document.getElementById("gender");
+                const comments = document.getElementById('comments');
+
+                // reset invalid highlights
+                [fullName, email, phone, gender, comments].forEach(i => i.classList.remove('invalid'));
+
+                //Check required
+                if (!fullName.value.trim()){
+                    alert("Full Name is required.");
+                    fullName.classList.add("invalid");
+                    fullName.focus();
+                    return;
+                }
+                if (!email.value.trim()){
+                    alert('Email Address is required.');
+                    email.classList.add('invalid');
+                    email.focus();
+                    return;
+                }
+                if(!isValidEmail(email.value.trim())){
+                    alert("Please enter a valid email address (e.g., bruvv@gmail.com).");
+                    email.classList.add("invalid");
+                    email.focus();
+                    return;
+
+                }
+                if(!phone.value.trim()){
+                    alert("Phone Number is required.");
+                    phone.classList.add("Invalid");
+                    phone.focus();
+                    return;
+                }
+                if(!comments.value.trim()){
+                    alert("Comments are required.");
+                    comments.classList.add("invalid");
+                    comments.focus();
+                    return;
+                }
+
+                // all validation passed -> prepare query string for GET
+                const params = new URLSearchParams({  //converts the object's key-value pairs into URL-encoded query parameters.
+
+                    fullName : fullName.value.trim(),
+                    email: email.value.trim(),
+                    phone: phone.value.trim(),
+                    gender: gender.value,
+                    comments: comments.value.trim()
+                });
+
+                const mockURL = 'https://example.com/submit?' + params.toString();
+
+                // show "sending" status and disable the button to avoid duplicates
+                const submitBtn = document.getElementById("submitBtn");
+                submitBtn.disabled = true;
+                document.getElementById('status').textContent = "Sending...";
+
+
+                            // Simulate sending using fetch GET
+                fetch(mockURL, {
+                    method: 'GET',
+                    // Note: when calling a cross-origin mock URL in real use, CORS applies.
+                    // This example demonstrates the request being made; response may be blocked in real browsers for example.com.
+                })
+                .then(response => {
+                    // Since example.com will likely not accept our request, we treat fetch success when the request completes.
+                    // In practice you'd check response.ok and parse JSON.
+                    // For this simulated assignment, we'll show success regardless of response status to simulate DB write.
+                    // But if the network request fails (e.g., CORS or network error), it'll go to catch.
+                    showMessage('Form submitted successfully!');
+                    // Show submitted data (bonus)
+                    displaySubmittedData({
+                    fullName: fullName.value.trim(),
+                    email: email.value.trim(),
+                    phone: phone.value.trim(),
+                    gender: gender.value,
+                    comments: comments.value.trim()
+                    })
+
+                })
+                .catch(err => {
+                    //handle network error
+
+                    showMessage("Submission simulated, but network error occurred when contacting mock server. (This is expected with example.com)", 'error');
+                    displaySubmittedData({
+                        fullName: fullName.value.trim(),
+                        email: email.value.trim(),
+                        phone: phone.value.trim(),
+                        gender: gender.value,
+                        comments: comments.value.trim()
+
+                    });
+                })
+                .finally(()=>{
+                    submitBtn.disabled = false;
+                    document.getElementById('status').textContent = "";
+                });
+                
+            });
+
+            function displaySubmittedData(data){
+                const wrapper = document.getElementById('submittedData');
+                const content = document.getElementById("dataContent");
+
+                content.innerHTML = `
+                    <p><strong>Full Name:</strong> ${escapeHtml(data.fullName)}</p>
+                    <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
+                    <p><strong>Phone:</strong> ${escapeHtml(data.phone)}</p>
+                    <p><strong>Gender:</strong> ${escapeHtml(data.gender)}</p>
+                    <p><strong>Comments:</strong> ${escapeHtml(data.comments)}</p>
+                `;
+                wrapper.style.display = 'block';
+                document.getElementById("userForm").reset();
+            }
+
+            function escapeHtml(unsafe){
+                return unsafe.replace(/[&<"'>]/g, function(m){
+                    return ({
+                        "&":"&amp;",
+                        "<":"&alt",
+                        ">":"&quot",
+                        "'":"&#039"
+                    }[m]);
+                })
+            }
+
+
+        </script>
+    </body>
+</html>
